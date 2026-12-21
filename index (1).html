@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-title" content="Meal Month"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style></head><body>
+<title>Meal Month</title>
+<meta name="claude:search" content="A phone-friendly monthly meal planner. Pick the weekdays you cook, add meals with ingredients, and it builds a cooking calendar and weekly grocery lists. Also called a dinner planner or meal calendar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone column; month header, three tabs: Plan, Calendar, Shopping */
+:root{--bg:#f1f4ef;--card:#fff;--ink:#16251d;--muted:#57675d;--line:#d5ddd3;--accent:#7b2857;--on-accent:#fff;--soft:#f3e4ec;--leaf:#2f6b45}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111914;--card:#1a241e;--ink:#e8eee9;--muted:#a0b0a5;--line:#304036;--accent:#e58cb8;--on-accent:#2a0b1b;--soft:#3a2330;--leaf:#8fd0a4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111914;--card:#1a241e;--ink:#e8eee9;--muted:#a0b0a5;--line:#304036;--accent:#e58cb8;--on-accent:#2a0b1b;--soft:#3a2330;--leaf:#8fd0a4;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+main{max-width:600px;margin:0 auto;padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"Bricolage Grotesque",Inter,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:1.7rem}h2{font-size:1.15rem}h3{font-size:1rem}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button.link{background:none;border:0;padding:4px 0;color:var(--accent);text-align:left}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,textarea,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+label{display:block;font-weight:500;margin-bottom:4px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.month{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.month h1{text-align:center;flex:1;min-width:0}
+.month button{width:44px;padding:0}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+section{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{padding:0;font-size:.85rem}
+.days button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.count{font-family:"Bricolage Grotesque",Inter,sans-serif;font-size:1.35rem;font-weight:700}
+.muted{color:var(--muted);font-size:.9rem}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf)}
+ul{list-style:none;margin:0;padding:0}
+.meals li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.meals .name{flex:1;min-width:0;overflow-wrap:anywhere}
+.step{width:44px;padding:0;font-size:1.2rem}
+.qty{min-width:1.6em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{text-align:center;font-size:.75rem;color:var(--muted);font-weight:600}
+.cell{min-height:72px;border-radius:8px;padding:3px;font-size:.68rem;line-height:1.2;text-align:left;display:flex;flex-direction:column;gap:2px;align-items:stretch;border:1px solid var(--line);background:transparent;overflow:hidden}
+button.cell{background:var(--card);min-height:72px}
+.cell.cook{border-color:var(--accent)}
+.cell b{font-size:.75rem;font-variant-numeric:tabular-nums}
+.cell span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;background:var(--soft);border-radius:4px;padding:1px 2px}
+.agenda li button{width:100%;display:flex;gap:12px;text-align:left;margin-bottom:6px}
+.agenda .d{width:4.8em;flex:none;color:var(--muted);font-size:.9rem}
+.agenda .n{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.shop li label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;margin:0;border-top:1px solid var(--line);font-weight:400}
+.shop input{width:22px;height:22px;flex:none;accent-color:var(--leaf)}
+.shop div{min-width:0;overflow-wrap:anywhere}
+.shop input:checked+div{text-decoration:line-through;color:var(--muted)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(560px,calc(100% - 24px));max-height:85vh;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{display:flex;flex-direction:column;gap:12px}
+#status{min-height:1.4em}
+nav button{padding:8px 2px;font-size:.9rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}
+#dayrecipe{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<main>
+  <div class="month">
+    <button id="prev" aria-label="Previous month">‹</button>
+    <h1 id="title"></h1>
+    <button id="next" aria-label="Next month">›</button>
+  </div>
+  <p class="muted" id="status" role="status" style="text-align:center">Loading your plan…</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="plan">Plan</button>
+    <button role="tab" data-tab="cal">Calendar</button>
+    <button role="tab" data-tab="shop">Shopping</button>
+    <button role="tab" data-tab="book">Recipes</button>
+  </nav>
+
+  <section id="plan">
+    <div class="box">
+      <h2>1. Which days will you cook?</h2>
+      <div class="days" id="days"></div>
+      <p class="count" id="total"></p>
+    </div>
+    <div class="box">
+      <h2>2. What will you cook?</h2>
+      <p class="muted" id="progress"></p>
+      <div class="bar"><i id="fill"></i></div>
+      <div>
+        <label for="bulk">Add meals, one per line</label>
+        <textarea id="bulk" rows="4" placeholder="Tacos x2&#10;Chicken stir fry&#10;Spaghetti"></textarea>
+      </div>
+      <button id="add">Add meals</button>
+      <p class="muted">Type x2 to cook a meal twice. Every meal is also saved in the Recipes tab for future months.</p>
+      <ul class="meals" id="meals"></ul>
+      <button id="browse">Choose from saved recipes</button>
+    </div>
+    <button class="primary" id="build">Make my calendar</button>
+  </section>
+
+  <section id="cal" hidden>
+    <p class="muted" id="calnote"></p>
+    <div class="grid" id="grid"></div>
+    <ul class="agenda" id="agenda"></ul>
+    <button id="shuffle">Shuffle the whole month</button>
+  </section>
+
+  <section id="book" hidden>
+    <div><label for="search">Search by name or ingredient</label><input id="search" type="search" autocomplete="off"></div>
+    <button id="newrec">New recipe</button>
+    <div id="groups" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <section id="shop" hidden>
+    <div><label for="week">Week</label><select id="week"></select></div>
+    <div class="box">
+      <h3 id="weekmeals"></h3>
+      <ul class="shop" id="list"></ul>
+    </div>
+    <button id="copy">Copy list</button>
+  </section>
+</main>
+
+<dialog id="mealdlg">
+  <form method="dialog" id="mealform">
+    <h2>Recipe</h2>
+    <div><label for="mname">Name</label><input id="mname" autocomplete="off"></div>
+    <div><label for="mcat">Group</label><select id="mcat"></select></div>
+    <div><label for="ming">Ingredients, one per line</label><textarea id="ming" rows="8" placeholder="1 lb ground beef&#10;8 tortillas&#10;1 onion"></textarea></div>
+    <div><label for="msteps">How to make it (optional)</label><textarea id="msteps" rows="8" placeholder="Type or paste your steps, oven temperature, a link…"></textarea></div>
+    <div class="row"><button type="button" class="primary" id="msave">Save recipe</button><button type="button" id="mcancel">Cancel</button></div>
+    <button type="button" class="link" id="mdel">Delete this meal</button>
+  </form>
+</dialog>
+
+<dialog id="daydlg">
+  <form method="dialog">
+    <h2 id="daytitle"></h2>
+    <div id="dayrecipe"></div>
+    <div><label for="daymeal">Cook this instead</label><select id="daymeal"></select></div>
+    <div><label for="dayswap">Or swap with another day</label><select id="dayswap"></select></div>
+    <div class="row"><button type="button" class="primary" id="daysave">Save change</button><button type="button" id="daycancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const short=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const el=(t,props,...kids)=>{const e=Object.assign(document.createElement(t),props||{});e.append(...kids);return e};
+
+const now=new Date();
+/* late in a month, you're planning the next one */
+let cur=new Date(now.getFullYear(),now.getMonth()+(now.getDate()>=20?1:0),1);
+let tab="plan", ready=false, col=null;
+const data={}; /* id -> doc: "r_x" meals, "m_YYYY-MM" months */
+const pending={}, writing={};
+
+const mkey=()=>"m_"+cur.getFullYear()+"-"+pad(cur.getMonth()+1);
+function lastDays(){
+  const k=Object.keys(data).filter(k=>k.startsWith("m_")&&k<mkey()).sort().pop();
+  return k?data[k].days:[0,2,4,6];
+}
+const month=()=>data[mkey()]||{days:lastDays().slice(),counts:{},cal:{},checked:{}};
+const meals=()=>Object.keys(data).filter(k=>k.startsWith("r_")).map(id=>({id,...data[id]})).sort((a,b)=>a.name.localeCompare(b.name));
+const slots=m=>{const out=[],d=new Date(cur);while(d.getMonth()===cur.getMonth()){if(m.days.includes(d.getDay()))out.push(iso(d));d.setDate(d.getDate()+1)}return out};
+const planned=m=>Object.entries(m.counts).reduce((s,[id,n])=>s+(data[id]?n:0),0);
+
+/* storage */
+function save(id){
+  pending[id]=true;
+  if(!col){try{localStorage.setItem("mealmonth",JSON.stringify(data))}catch(e){}pending[id]=false;return}
+  flush(id);
+}
+async function flush(id){
+  if(writing[id])return;
+  writing[id]=true;
+  try{
+    while(pending[id]){
+      pending[id]=false;
+      if(data[id])await col.doc(id).set(JSON.parse(JSON.stringify(data[id])));
+      else await col.doc(id).delete();
+    }
+    $("status").textContent="Saved";
+  }catch(e){$("status").textContent="Couldn't save. Check your connection, then make the change again."}
+  writing[id]=false;
+}
+function setMonth(m){data[mkey()]=m;save(mkey())}
+
+async function start(){
+  try{
+    const c=window.claude;
+    const [db,user]=c?await Promise.all([c.use("db"),c.use("user")]):[null,null];
+    const uid=db&&user?await user.id():null;
+    if(uid){
+      col=db.collection("data/users/"+uid);
+      const timer=setTimeout(()=>{if(!ready)$("status").textContent="Still loading. Check your connection."},10000);
+      col.onSnapshot(snap=>{
+        if(!ready&&snap.empty&&snap.metadata.fromCache)return;
+        const seen={};
+        snap.docs.forEach(d=>{seen[d.id]=1;if(!pending[d.id]&&!writing[d.id])data[d.id]=JSON.parse(JSON.stringify(d.data()))});
+        Object.keys(data).forEach(k=>{if(!seen[k]&&!pending[k]&&!writing[k])delete data[k]});
+        clearTimeout(timer);
+        if(!ready){ready=true;$("status").textContent=""}
+        render();
+      },()=>{$("status").textContent="Couldn't load your saved plan. Close the app and open it again."});
+      return;
+    }
+  }catch(e){}
+  try{Object.assign(data,JSON.parse(localStorage.getItem("mealmonth")||"{}"))}catch(e){}
+  ready=true;$("status").textContent="Saved on this phone only.";
+  render();
+}
+
+/* spread meals so repeats land far apart */
+function arrange(counts,dates){
+  const bag=[];
+  Object.entries(counts).forEach(([id,n])=>{if(data[id])for(let i=0;i<n;i++)bag.push(id)});
+  while(bag.length<dates.length)bag.push("");
+  const score=a=>{let s=0;const last={};a.forEach((id,i)=>{if(!id)return;const day=parse(dates[i]).getDate();if(last[id]!==undefined)s+=1/Math.pow(day-last[id],2);last[id]=day});return s};
+  let best=null,bs=Infinity;
+  for(let t=0;t<600;t++){
+    const a=bag.slice();
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+    const s=score(a);if(s<bs){bs=s;best=a}
+  }
+  const cal={};dates.forEach((d,i)=>{if(best[i])cal[d]=best[i]});
+  return cal;
+}
+
+function render(){
+  $("title").textContent=cur.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  ["plan","cal","shop","book"].forEach(t=>$(t).hidden=t!==tab);
+  ["add","build","shuffle","newrec"].forEach(i=>$(i).disabled=!ready);
+  const m=month(), dates=slots(m), n=planned(m), total=dates.length;
+
+  $("days").replaceChildren(...DOW.map((d,i)=>{
+    const b=el("button",{type:"button",textContent:d,disabled:!ready,onclick:()=>{
+      m.days=m.days.includes(i)?m.days.filter(x=>x!==i):[...m.days,i].sort();
+      const ok=new Set(slots(m));Object.keys(m.cal).forEach(k=>{if(!ok.has(k))delete m.cal[k]});
+      setMonth(m);render()}});
+    b.setAttribute("aria-pressed",m.days.includes(i));return b}));
+  $("total").textContent=total?"You'll be cooking "+total+" meals this month.":"Pick at least one day.";
+  $("progress").textContent=n<total?n+" of "+total+" chosen. "+(total-n)+" to go.":n===total?"All "+total+" chosen.":n+" chosen for "+total+" days. Remove "+(n-total)+".";
+  $("fill").style.width=(total?Math.min(100,n/total*100):0)+"%";
+
+  const chosen=meals().filter(r=>m.counts[r.id]);
+  $("meals").replaceChildren(...chosen.map(r=>mealRow(r,m,n,total)));
+  if(!chosen.length)$("meals").append(el("li",{className:"muted",textContent:ready?"Nothing picked for this month yet.":"Loading…"}));
+  renderBook(m,n,total);
+  $("build").textContent=Object.keys(m.cal).length?"Remake my calendar":"Make my calendar";
+  $("build").disabled=!ready||!n||!total||n>total;
+
+  renderCal(m,dates);renderShop();
+}
+
+const CATS=["Chicken","Beef","Pork","Seafood","Pasta","Meatless","Other"];
+function catOf(r){
+  if(r.cat)return r.cat;
+  const t=r.name.toLowerCase();
+  const hit=[["Seafood",/fish|shrimp|salmon|tuna|crab/],["Chicken",/chicken|turkey|wings/],["Beef",/beef|steak|burger|meatloaf|meatball/],["Pork",/pork|sausage|\bham\b|bacon|carnitas|\bribs/],["Pasta",/pasta|spaghetti|lasagn|alfredo|\bmac\b|noodle/],["Meatless",/veg|bean|tofu|grilled cheese|lentil/]].find(x=>x[1].test(t));
+  return hit?hit[0]:"Other";
+}
+function mealRow(r,m,n,total){
+  const q=m.counts[r.id]||0;
+  const step=(label,delta,off,aria)=>{const b=el("button",{type:"button",className:"step",textContent:label,disabled:off,onclick:()=>{
+    m.counts[r.id]=q+delta;if(!m.counts[r.id])delete m.counts[r.id];setMonth(m);render()}});b.setAttribute("aria-label",aria+" "+r.name);return b};
+  return el("li",null,
+    el("div",{className:"name"},el("div",{textContent:r.name}),
+      el("button",{type:"button",className:"link muted",textContent:r.ingredients.length||r.steps?"View recipe":"+ Add recipe",onclick:()=>openMeal(r.id)})),
+    step("−",-1,q===0,"One less"),el("span",{className:"qty",textContent:q}),step("+",1,n>=total,"One more"));
+}
+const openCats=new Set();
+function renderBook(m,n,total){
+  const term=$("search").value.trim().toLowerCase();
+  const all=meals(),found=all.filter(r=>(r.name+" "+r.ingredients.join(" ")).toLowerCase().includes(term));
+  $("groups").replaceChildren(...CATS.map(c=>{
+    const rows=found.filter(r=>catOf(r)===c);
+    if(!rows.length)return "";
+    const d=el("details",{open:!!term||openCats.has(c)},el("summary",{textContent:c+" ("+rows.length+")"}),el("ul",{className:"meals"},...rows.map(r=>mealRow(r,m,n,total))));
+    d.ontoggle=()=>{if(!$("search").value.trim())d.open?openCats.add(c):openCats.delete(c)};
+    return d;
+  }));
+  if(!found.length)$("groups").append(el("p",{className:"muted",textContent:all.length?"No recipes match that search.":"No recipes yet. Tap New recipe to add one."}));
+  else $("groups").prepend(el("p",{className:"muted",textContent:"Use + to add a meal to "+cur.toLocaleDateString("en-US",{month:"long"})+". "+n+" of "+total+" chosen."}));
+}
+
+function renderCal(m,dates){
+  const has=dates.some(d=>data[m.cal[d]]);
+  const open=dates.filter(d=>!data[m.cal[d]]).length;
+  $("calnote").textContent=!has?"No calendar yet. Pick your meals on the Plan tab, then tap Make my calendar.":(open?open+" cooking days are still open. ":"")+"Tap a cooking day to see its recipe, change it or swap it.";
+  const cells=DOW.map(d=>el("div",{className:"dow",textContent:d[0]}));
+  for(let i=0;i<cur.getDay();i++)cells.push(el("div"));
+  const d=new Date(cur);
+  while(d.getMonth()===cur.getMonth()){
+    const k=iso(d),cook=m.days.includes(d.getDay()),r=data[m.cal[k]];
+    const c=el(cook?"button":"div",{className:"cell"+(cook?" cook":"")},el("b",{textContent:d.getDate()}));
+    if(cook){c.type="button";c.onclick=()=>openDay(k);c.setAttribute("aria-label",short(d)+": "+(r?r.name:"open"))}
+    if(r&&cook)c.append(el("span",{textContent:r.name}));
+    cells.push(c);d.setDate(d.getDate()+1);
+  }
+  $("grid").replaceChildren(...cells);
+  $("agenda").replaceChildren(...(has?dates:[]).map(k=>{
+    const x=parse(k),r=data[m.cal[k]];
+    return el("li",null,el("button",{type:"button",onclick:()=>openDay(k)},
+      el("span",{className:"d",textContent:DOW[x.getDay()]+" "+x.getDate()}),
+      el("span",{className:"n",textContent:r?r.name:"Open"})));
+  }));
+  $("shuffle").hidden=!has;
+}
+
+/* shopping: Sun to Sat weeks, including neighbouring months' planned days */
+function weekStarts(){
+  const out=[],d=new Date(cur);d.setDate(1-d.getDay());
+  const end=new Date(cur.getFullYear(),cur.getMonth()+1,0);
+  while(d<=end){out.push(iso(d));d.setDate(d.getDate()+7)}
+  return out;
+}
+function weekData(start){
+  const d=parse(start),items=new Map(),cooking=[];
+  for(let i=0;i<7;i++){
+    const k=iso(d),m=data["m_"+k.slice(0,7)],r=m&&data[m.cal[k]];
+    if(r){
+      cooking.push(DOW[d.getDay()]+": "+r.name);
+      r.ingredients.forEach(line=>{
+        const p=line.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
+        const rest=p?p[2]:line;
+        const key=(p?"#":"")+rest.toLowerCase().replace(/(es|s)$/,"").replace(/e$/,"");
+        const it=items.get(key)||{key,rest,qty:0,times:0,for:new Set()};
+        if(p){it.qty+=Number(p[1]);if(Number(p[1])>1)it.rest=rest}
+        it.times++;it.for.add(r.name);items.set(key,it);
+      });
+    }
+    d.setDate(d.getDate()+1);
+  }
+  const rows=[...items.values()].map(it=>({key:it.key,label:it.qty?Math.round(it.qty*100)/100+" "+it.rest:it.rest+(it.times>1?" (×"+it.times+")":""),for:[...it.for].join(", ")})).sort((a,b)=>a.key.replace("#","").localeCompare(b.key.replace("#","")));
+  return {rows,cooking};
+}
+let weekSel=null;
+function renderShop(){
+  const weeks=weekStarts();
+  if(!weeks.includes(weekSel))weekSel=weeks.find(w=>{const e=parse(w);e.setDate(e.getDate()+6);return iso(e)>=iso(now)})||weeks[0];
+  $("week").replaceChildren(...weeks.map(w=>{const a=parse(w),b=parse(w);b.setDate(b.getDate()+6);return el("option",{value:w,textContent:short(a)+" to "+short(b)})}));
+  $("week").value=weekSel;
+  const {rows,cooking}=weekData(weekSel),m=month(),done=m.checked[weekSel]||[];
+  $("weekmeals").textContent=cooking.length?cooking.join(" · "):"Nothing planned this week yet.";
+  $("list").replaceChildren(...rows.map(r=>{
+    const box=el("input",{type:"checkbox",checked:done.includes(r.key),onchange:()=>{
+      const set=new Set(m.checked[weekSel]||[]);box.checked?set.add(r.key):set.delete(r.key);m.checked[weekSel]=[...set];setMonth(m)}});
+    return el("li",null,el("label",null,box,el("div",null,el("div",{textContent:r.label}),el("div",{className:"muted",textContent:r.for}))));
+  }));
+  if(cooking.length&&!rows.length)$("list").append(el("li",{className:"muted",textContent:"Add recipes to these meals in the Recipes tab and they'll show up here."}));
+  $("copy").hidden=!rows.length;$("copy").textContent="Copy list";
+}
+
+/* dialogs */
+let editing=null,dayKey=null;
+const newId=()=>"r_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function openMeal(id){
+  editing=id;const r=data[id]||{name:"",ingredients:[]};
+  $("mname").value=r.name;$("ming").value=r.ingredients.join("\n");$("msteps").value=r.steps||"";
+  $("mcat").replaceChildren(el("option",{value:"",textContent:"Pick for me"}),...CATS.map(c=>el("option",{value:c,textContent:c})));
+  $("mcat").value=r.cat||"";
+  $("mdel").textContent="Delete this meal";$("mdel").hidden=!id;$("mealdlg").showModal();
+}
+$("msave").onclick=()=>{
+  const name=$("mname").value.trim();
+  if(!editing){
+    if(!name){$("mname").focus();return}
+    const same=meals().find(r=>r.name.toLowerCase()===name.toLowerCase());
+    if(same){openMeal(same.id);return}
+    editing=newId();data[editing]={name,ingredients:[]};
+  }
+  const r=data[editing];
+  if(r){r.name=name||r.name;r.cat=$("mcat").value;r.ingredients=$("ming").value.split("\n").map(s=>s.trim()).filter(Boolean);r.steps=$("msteps").value.trim();save(editing);openCats.add(catOf(r))}
+  $("mealdlg").close();render();
+};
+$("mcancel").onclick=()=>$("mealdlg").close();
+$("mdel").onclick=()=>{
+  if($("mdel").textContent!=="Tap again to delete"){$("mdel").textContent="Tap again to delete";return}
+  delete data[editing];save(editing);
+  Object.keys(data).filter(k=>k.startsWith("m_")).forEach(k=>{
+    const m=data[k];let hit=false;
+    if(m.counts[editing]){delete m.counts[editing];hit=true}
+    Object.keys(m.cal).forEach(d=>{if(m.cal[d]===editing){delete m.cal[d];hit=true}});
+    if(hit)save(k);
+  });
+  $("mealdlg").close();render();
+};
+function openDay(k){
+  dayKey=k;const m=month(),d=parse(k);
+  $("daytitle").textContent=DOW[d.getDay()]+", "+short(d);
+  $("daymeal").replaceChildren(el("option",{value:"",textContent:"Nothing (leave open)"}),...meals().map(r=>el("option",{value:r.id,textContent:r.name})));
+  $("daymeal").value=data[m.cal[k]]?m.cal[k]:"";
+  $("dayswap").replaceChildren(el("option",{value:"",textContent:"Don't swap"}),...slots(m).filter(x=>x!==k).map(x=>el("option",{value:x,textContent:DOW[parse(x).getDay()]+" "+short(parse(x))+": "+(data[m.cal[x]]?data[m.cal[x]].name:"Open")})));
+  showRecipe();$("daydlg").showModal();
+}
+function showRecipe(){
+  const r=data[$("daymeal").value],box=$("dayrecipe");box.replaceChildren();
+  if(!r)return;
+  if(r.ingredients.length)box.append(el("h3",{textContent:"Ingredients"}),el("p",{textContent:r.ingredients.join("\n")}));
+  if(r.steps)box.append(el("h3",{textContent:"Steps"}),el("p",{textContent:r.steps}));
+  if(!r.ingredients.length&&!r.steps)box.append(el("p",{className:"muted",textContent:"No recipe saved yet. Add one in the Recipes tab."}));
+}
+$("daymeal").onchange=showRecipe;
+$("daysave").onclick=()=>{
+  const m=month(),other=$("dayswap").value;
+  const put=(k,v)=>{if(v)m.cal[k]=v;else delete m.cal[k]};
+  if(other){const a=m.cal[dayKey];put(dayKey,m.cal[other]);put(other,a)}
+  else put(dayKey,$("daymeal").value);
+  /* keep the Plan tab's counts in step with the calendar */
+  m.counts={};Object.values(m.cal).forEach(id=>m.counts[id]=(m.counts[id]||0)+1);
+  setMonth(m);$("daydlg").close();render();
+};
+$("daycancel").onclick=()=>$("daydlg").close();
+
+$("add").onclick=()=>{
+  const m=month();let room=slots(m).length-planned(m),over=0;
+  $("bulk").value.split("\n").map(s=>s.trim()).filter(Boolean).forEach(line=>{
+    const p=line.match(/^(.*?)\s*(?:\s[x×]\s*(\d+)|\s(twice))$/i);
+    const name=(p?p[1]:line).trim(),want=p?(p[3]?2:Number(p[2])):1;
+    let r=meals().find(r=>r.name.toLowerCase()===name.toLowerCase());
+    let id=r&&r.id;
+    if(!id){id=newId();data[id]={name,ingredients:[]};save(id)}
+    const take=Math.max(0,Math.min(want,room));room-=take;over+=want-take;
+    if(take)m.counts[id]=(m.counts[id]||0)+take;
+  });
+  setMonth(m);$("bulk").value="";render();
+  if(over)$("progress").textContent+=" "+over+" didn't fit this month but are saved in Recipes.";
+};
+function build(){const m=month();m.cal=arrange(m.counts,slots(m));m.checked={};setMonth(m);render()}
+$("build").onclick=()=>{build();tab="cal";render();window.scrollTo(0,0)};
+$("shuffle").onclick=build;
+$("prev").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
+$("next").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
+$("search").oninput=render;
+$("browse").onclick=()=>{tab="book";render();window.scrollTo(0,0)};
+$("newrec").onclick=()=>openMeal(null);
+$("week").onchange=e=>{weekSel=e.target.value;renderShop()};
+$("copy").onclick=async()=>{
+  const text=weekData(weekSel).rows.map(r=>r.label).join("\n");
+  try{await navigator.clipboard.writeText(text);$("copy").textContent="Copied"}
+  catch(e){$("copy").textContent="Couldn't copy here. Press and hold the list instead."}
+};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+render();start();
+})();
+</script>
+
+</body></html>
