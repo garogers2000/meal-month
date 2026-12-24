@@ -28,7 +28,7 @@ label{display:block;font-weight:500;margin-bottom:4px}
 .month{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .month h1{text-align:center;flex:1;min-width:0}
 .month button{width:44px;padding:0}
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
 nav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 section{display:flex;flex-direction:column;gap:14px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -61,14 +61,13 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 dialog::backdrop{background:rgba(0,0,0,.5)}
 dialog form{display:flex;flex-direction:column;gap:12px}
 #status{min-height:1.4em}
-nav button{padding:8px 2px;font-size:.8rem}
+nav button{padding:8px 2px;font-size:.9rem}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
 summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}
-.week{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
-.pick{display:flex;gap:8px;align-items:flex-end}.pick>div{flex:1;min-width:0}
-.pick label{font-size:.9rem;color:var(--muted)}
-label.check{display:flex;gap:10px;align-items:center;font-weight:400}
-label.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf)}
+.meals label.fix{display:flex;gap:8px;align-items:center;margin:0;min-height:36px;font-weight:400;font-size:.85rem;color:var(--muted)}
+.meals label.fix input{width:20px;height:20px;flex:none;accent-color:var(--leaf)}
+.meals details.sundays{border-radius:10px;padding:0 10px;margin-top:4px}
+.meals .sundays summary{min-height:40px;padding:9px 0;font-size:.85rem}
 #dayrecipe{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <main>
@@ -80,15 +79,14 @@ label.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf)}
   <p class="muted" id="status" role="status" style="text-align:center">Loading your plan…</p>
   <nav role="tablist">
     <button role="tab" data-tab="plan">Plan</button>
-    <button role="tab" data-tab="prep">Meal Prep</button>
     <button role="tab" data-tab="cal">Calendar</button>
     <button role="tab" data-tab="shop">Shopping</button>
     <button role="tab" data-tab="book">Recipes</button>
   </nav>
- 
+
   <section id="plan">
     <div class="box">
-      <h2>1. Which days will you cook dinner?</h2>
+      <h2>1. Which days will you cook?</h2>
       <div class="days" id="days"></div>
       <p class="count" id="total"></p>
     </div>
@@ -107,28 +105,20 @@ label.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf)}
     </div>
     <button class="primary" id="build">Make my calendar</button>
   </section>
- 
-  <section id="prep" hidden>
-    <div class="box">
-      <h2>Meal prep</h2>
-      <p class="muted">One recipe per week for your lunches. Choose a saved one, tap Random, or type your own. Add its ingredients to get them on your grocery list.</p>
-      <div id="weekly" style="display:flex;flex-direction:column;gap:10px"></div>
-    </div>
-  </section>
- 
+
   <section id="cal" hidden>
     <p class="muted" id="calnote"></p>
     <div class="grid" id="grid"></div>
     <ul class="agenda" id="agenda"></ul>
     <button id="shuffle">Shuffle the whole month</button>
   </section>
- 
+
   <section id="book" hidden>
     <div><label for="search">Search by name or ingredient</label><input id="search" type="search" autocomplete="off"></div>
     <button id="newrec">New recipe</button>
     <div id="groups" style="display:flex;flex-direction:column;gap:10px"></div>
   </section>
- 
+
   <section id="shop" hidden>
     <div><label for="week">Week</label><select id="week"></select></div>
     <div class="box">
@@ -138,7 +128,7 @@ label.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf)}
     <button id="copy">Copy list</button>
   </section>
 </main>
- 
+
 <dialog id="mealdlg">
   <form method="dialog" id="mealform">
     <h2>Recipe</h2>
@@ -146,12 +136,11 @@ label.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf)}
     <div><label for="mcat">Group</label><select id="mcat"></select></div>
     <div><label for="ming">Ingredients, one per line</label><textarea id="ming" rows="8" placeholder="1 lb ground beef&#10;8 tortillas&#10;1 onion"></textarea></div>
     <div><label for="msteps">How to make it (optional)</label><textarea id="msteps" rows="8" placeholder="Type or paste your steps, oven temperature, a link…"></textarea></div>
-    <label class="check"><input type="checkbox" id="mnoshuffle"><span>Never pick this at random (I'll choose it myself)</span></label>
     <div class="row"><button type="button" class="primary" id="msave">Save recipe</button><button type="button" id="mcancel">Cancel</button></div>
     <button type="button" class="link" id="mdel">Delete this meal</button>
   </form>
 </dialog>
- 
+
 <dialog id="daydlg">
   <form method="dialog">
     <h2 id="daytitle"></h2>
@@ -161,7 +150,7 @@ label.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf)}
     <div class="row"><button type="button" class="primary" id="daysave">Save change</button><button type="button" id="daycancel">Cancel</button></div>
   </form>
 </dialog>
- 
+
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -171,14 +160,14 @@ const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const short=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 const el=(t,props,...kids)=>{const e=Object.assign(document.createElement(t),props||{});e.append(...kids);return e};
- 
+
 const now=new Date();
 /* late in a month, you're planning the next one */
 let cur=new Date(now.getFullYear(),now.getMonth()+(now.getDate()>=20?1:0),1);
 let tab="plan", ready=false, col=null;
 const data={}; /* id -> doc: "r_x" meals, "m_YYYY-MM" months */
 const pending={}, writing={};
- 
+
 const mkey=()=>"m_"+cur.getFullYear()+"-"+pad(cur.getMonth()+1);
 function lastDays(){
   const k=Object.keys(data).filter(k=>k.startsWith("m_")&&k<mkey()).sort().pop();
@@ -186,66 +175,51 @@ function lastDays(){
 }
 const month=()=>data[mkey()]||{days:lastDays().slice(),counts:{},cal:{},checked:{}};
 const meals=()=>Object.keys(data).filter(k=>k.startsWith("r_")).map(id=>({id,...data[id]})).sort((a,b)=>a.name.localeCompare(b.name));
-const slots=m=>{const out=[],d=new Date(cur);while(d.getMonth()===cur.getMonth()){if(m.days.includes(d.getDay()))out.push(iso(d));d.setDate(d.getDate()+1)}return out};
-const planned=m=>Object.entries(m.counts).reduce((s,[id,n])=>s+(data[id]?n:0),0);
- 
-/* weekly slots: one doc per week, "w_<Sunday date>" = {prep} */
-const noShuffle=r=>r.noShuffle??/chicken\s*(meal|mela)\s*prep/i.test(r.name);
-const pick=(w,slot)=>{const id=(data["w_"+w]||{})[slot];return data[id]?id:""};
-function setPick(w,slot,id){
-  const k="w_"+w;data[k]={...data[k],[slot]:id};save(k);
-  /* the grocery list changed, so start this week's checkmarks over */
-  Object.keys(data).filter(x=>x.startsWith("m_")&&data[x].checked&&data[x].checked[w]).forEach(x=>{delete data[x].checked[w];save(x)});
+/* the checked "Sunday + meal prep" meal; it carries into later months until changed.
+   skip holds the Sundays (1st to 5th) turned off in the dropdown */
+function fixedDoc(key){
+  const k=Object.keys(data).filter(k=>k.startsWith("m_")&&k<=key&&data[k].fixed!==undefined).sort().pop();
+  return k&&data[data[k].fixed]?data[k]:null;
+}
+const fixedFor=key=>fixedDoc(key)?.fixed||"";
+const skipFor=key=>fixedDoc(key)?.skip||[];
+function isFixed(k){
+  const key="m_"+k.slice(0,7),d=parse(k);
+  return d.getDay()===0&&!!fixedFor(key)&&!skipFor(key).includes(Math.ceil(d.getDate()/7));
+}
+const mealOn=(m,k)=>isFixed(k)?fixedFor("m_"+k.slice(0,7)):(m&&m.cal[k]);
+const sundays=()=>{const out=[],d=new Date(cur);while(d.getMonth()===cur.getMonth()){if(d.getDay()===0)out.push(iso(d));d.setDate(d.getDate()+1)}return out};
+function setFixed(id,skip){
+  const m=month();m.fixed=id;m.skip=skip||[];data[mkey()]=m;
+  Object.keys(data).filter(k=>k.startsWith("m_")&&k>=mkey()).forEach(k=>{
+    const x=data[k];if(k>mkey()){delete x.fixed;delete x.skip}
+    if(id){delete x.counts[id];Object.keys(x.cal).forEach(d=>{
+      const old=x.cal[d],taken=isFixed(d);
+      if(old!==id&&!taken)return;
+      if(old!==id&&x.counts[old]&&!--x.counts[old])delete x.counts[old];
+      delete x.cal[d];
+    })}
+    x.checked={};save(k);
+  });
   render();
 }
-function randomPick(w,slot){
-  const used=[pick(w,slot)];
-  const pool=meals().filter(r=>!noShuffle(r)&&!used.includes(r.id));
-  if(!pool.length){$("status").textContent="No other recipes to pick from. Add more in the Recipes tab.";return}
-  setPick(w,slot,pool[Math.floor(Math.random()*pool.length)].id);
+let sunOpen=false;
+function sundayMenu(id){
+  const skip=skipFor(mkey()),all=sundays();
+  const on=all.map((k,i)=>i+1).filter(n=>!skip.includes(n));
+  const menu=el("details",{className:"sundays",open:sunOpen},
+    el("summary",{textContent:"Which Sundays: "+(on.length===all.length?"all":on.length?on.join(", "):"none")}),
+    ...all.map((k,i)=>{
+      const n=i+1,box=el("input",{type:"checkbox",checked:!skip.includes(n),disabled:!ready,onchange:()=>setFixed(id,box.checked?skip.filter(x=>x!==n):[...skip,n])});
+      return el("label",{className:"fix"},box,el("span",{textContent:["1st","2nd","3rd","4th","5th"][i]+" Sunday ("+short(parse(k))+")"}));
+    }));
+  menu.ontoggle=()=>{sunOpen=menu.open};
+  return menu;
 }
-const drafts={};
-function typePick(w){
-  const name=(drafts[w]||"").trim();if(!name)return;
-  const found=meals().find(r=>r.name.toLowerCase()===name.toLowerCase());
-  const id=found?found.id:newId();
-  if(!found){data[id]={name,ingredients:[]};save(id)}
-  delete drafts[w];setPick(w,"prep",id);
-}
-function renderWeekly(){
-  const all=meals();
-  $("weekly").replaceChildren(...weekStarts().map(w=>{
-    const a=parse(w),b=parse(w);b.setDate(b.getDate()+6);
-    const row=(slot,title)=>{
-      const id="pick-"+slot+"-"+w;
-      const sel=el("select",{id,disabled:!ready,onchange:()=>setPick(w,slot,sel.value)},el("option",{value:"",textContent:"Not chosen"}),...all.map(r=>el("option",{value:r.id,textContent:r.name})));
-      sel.value=pick(w,slot);
-      const rnd=el("button",{type:"button",textContent:"Random",disabled:!ready,onclick:()=>randomPick(w,slot)});
-      rnd.setAttribute("aria-label","Random "+title+" for week of "+short(a));
-      const box=el("input",{id:"type-"+w,value:drafts[w]||"",placeholder:"Or type a meal",autocomplete:"off",disabled:!ready,oninput:()=>drafts[w]=box.value,onkeydown:e=>{if(e.key==="Enter")typePick(w)}});
-      box.setAttribute("aria-label","Type a meal prep for week of "+short(a));
-      const add=el("button",{type:"button",textContent:"Add",disabled:!ready,onclick:()=>typePick(w)});
-      const r=data[pick(w,slot)];
-      const link=r?el("button",{type:"button",className:"link",textContent:r.ingredients.length||r.steps?"View recipe":"+ Add ingredients",onclick:()=>openMeal(pick(w,slot))}):"";
-      return el("div",{className:"week",style:"border:0;padding:0"},el("div",{className:"pick"},el("div",null,el("label",{htmlFor:id,textContent:title}),sel),rnd),el("div",{className:"pick"},el("div",null,box),add),link);
-    };
-    return el("div",{className:"week",id:"week-"+w},el("h3",{textContent:short(a)+" to "+short(b)}),row("prep","Meal Prep"));
-  }));
-}
-/* Sunday dinners picked in the earlier separate slot go onto the calendar */
-function moveSundays(){
-  Object.keys(data).filter(k=>k.startsWith("w_")&&"sun" in data[k]).forEach(k=>{
-    const d=k.slice(2),mk="m_"+d.slice(0,7),id=data[k].sun;
-    if(data[id]){
-      const m=data[mk]||{days:lastDays().slice(),counts:{},cal:{},checked:{}};
-      if(!m.days.includes(0))m.days=[0,...m.days];
-      if(!m.cal[d]){m.cal[d]=id;m.counts[id]=(m.counts[id]||0)+1}
-      data[mk]=m;save(mk);
-    }
-    delete data[k].sun;save(k);
-  });
-}
- 
+/* shuffled days: Sundays drop out while a meal is checked for them */
+const slots=m=>{const out=[],d=new Date(cur);while(d.getMonth()===cur.getMonth()){if(m.days.includes(d.getDay())&&!isFixed(iso(d)))out.push(iso(d));d.setDate(d.getDate()+1)}return out};
+const planned=m=>Object.entries(m.counts).reduce((s,[id,n])=>s+(data[id]?n:0),0);
+
 /* storage */
 function save(id){
   pending[id]=true;
@@ -266,7 +240,7 @@ async function flush(id){
   writing[id]=false;
 }
 function setMonth(m){data[mkey()]=m;save(mkey())}
- 
+
 async function start(){
   try{
     const c=window.claude;
@@ -291,7 +265,7 @@ async function start(){
   ready=true;$("status").textContent="Saved on this phone only.";
   render();
 }
- 
+
 /* spread meals so repeats land far apart */
 function arrange(counts,dates){
   const bag=[];
@@ -307,35 +281,35 @@ function arrange(counts,dates){
   const cal={};dates.forEach((d,i)=>{if(best[i])cal[d]=best[i]});
   return cal;
 }
- 
+
 function render(){
-  if(ready)moveSundays();
   $("title").textContent=cur.toLocaleDateString("en-US",{month:"long",year:"numeric"});
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
-  ["plan","prep","cal","shop","book"].forEach(t=>$(t).hidden=t!==tab);
+  ["plan","cal","shop","book"].forEach(t=>$(t).hidden=t!==tab);
   ["add","build","shuffle","newrec"].forEach(i=>$(i).disabled=!ready);
   const m=month(), dates=slots(m), n=planned(m), total=dates.length;
- 
+
   $("days").replaceChildren(...DOW.map((d,i)=>{
     const b=el("button",{type:"button",textContent:d,disabled:!ready,onclick:()=>{
       m.days=m.days.includes(i)?m.days.filter(x=>x!==i):[...m.days,i].sort();
       const ok=new Set(slots(m));Object.keys(m.cal).forEach(k=>{if(!ok.has(k))delete m.cal[k]});
       setMonth(m);render()}});
-    b.setAttribute("aria-pressed",m.days.includes(i));return b}));
-  $("total").textContent=total?"You'll be cooking "+total+" dinners this month.":"Pick at least one day.";
+    const taken=i===0&&sundays().every(isFixed);if(taken){b.disabled=true;b.title="Your checked meal is on Sundays"}
+    b.setAttribute("aria-pressed",taken||m.days.includes(i));return b}));
+  $("total").textContent=total?"You'll be cooking "+total+" meals this month"+(fixedFor(mkey())?", plus your Sunday meal.":"."):fixedFor(mkey())?"Sundays are set. Pick other days if you cook more.":"Pick at least one day.";
   $("progress").textContent=n<total?n+" of "+total+" chosen. "+(total-n)+" to go.":n===total?"All "+total+" chosen.":n+" chosen for "+total+" days. Remove "+(n-total)+".";
   $("fill").style.width=(total?Math.min(100,n/total*100):0)+"%";
- 
-  const chosen=meals().filter(r=>m.counts[r.id]);
+
+  const fx=fixedFor(mkey()),chosen=meals().filter(r=>m.counts[r.id]||r.id===fx).sort((a,b)=>(b.id===fx)-(a.id===fx));
   $("meals").replaceChildren(...chosen.map(r=>mealRow(r,m,n,total)));
   if(!chosen.length)$("meals").append(el("li",{className:"muted",textContent:ready?"Nothing picked for this month yet.":"Loading…"}));
   renderBook(m,n,total);
   $("build").textContent=Object.keys(m.cal).length?"Remake my calendar":"Make my calendar";
   $("build").disabled=!ready||!n||!total||n>total;
- 
-  renderWeekly();renderCal(m,dates);renderShop();
+
+  renderCal(m,dates);renderShop();
 }
- 
+
 const CATS=["Chicken","Beef","Pork","Seafood","Pasta","Meatless","Other"];
 function catOf(r){
   if(r.cat)return r.cat;
@@ -344,13 +318,16 @@ function catOf(r){
   return hit?hit[0]:"Other";
 }
 function mealRow(r,m,n,total){
-  const q=m.counts[r.id]||0;
+  const q=m.counts[r.id]||0,fixed=fixedFor(mkey())===r.id;
+  const tick=el("input",{type:"checkbox",checked:fixed,disabled:!ready,onchange:()=>setFixed(tick.checked?r.id:"")});
   const step=(label,delta,off,aria)=>{const b=el("button",{type:"button",className:"step",textContent:label,disabled:off,onclick:()=>{
     m.counts[r.id]=q+delta;if(!m.counts[r.id])delete m.counts[r.id];setMonth(m);render()}});b.setAttribute("aria-label",aria+" "+r.name);return b};
   return el("li",null,
     el("div",{className:"name"},el("div",{textContent:r.name}),
-      el("button",{type:"button",className:"link muted",textContent:r.ingredients.length||r.steps?"View recipe":"+ Add recipe",onclick:()=>openMeal(r.id)})),
-    step("−",-1,q===0,"One less"),el("span",{className:"qty",textContent:q}),step("+",1,n>=total,"One more"));
+      el("button",{type:"button",className:"link muted",textContent:r.ingredients.length||r.steps?"View recipe":"+ Add recipe",onclick:()=>openMeal(r.id)}),
+      el("label",{className:"fix"},tick,el("span",{textContent:"Use for Sunday + meal prep"})),
+      ...(fixed?[sundayMenu(r.id)]:[])),
+    ...(fixed?[el("span",{className:"muted",textContent:"Sundays"})]:[step("−",-1,q===0,"One less"),el("span",{className:"qty",textContent:q}),step("+",1,n>=total,"One more")]));
 }
 const openCats=new Set();
 function renderBook(m,n,total){
@@ -366,32 +343,32 @@ function renderBook(m,n,total){
   if(!found.length)$("groups").append(el("p",{className:"muted",textContent:all.length?"No recipes match that search.":"No recipes yet. Tap New recipe to add one."}));
   else $("groups").prepend(el("p",{className:"muted",textContent:"Use + to add a meal to "+cur.toLocaleDateString("en-US",{month:"long"})+". "+n+" of "+total+" chosen."}));
 }
- 
+
 function renderCal(m,dates){
-  const has=dates.some(d=>data[m.cal[d]]);
+  const fx=fixedFor(mkey()),shown=[...dates,...sundays().filter(isFixed)].sort();
+  const has=shown.some(d=>data[mealOn(m,d)]);
   const open=dates.filter(d=>!data[m.cal[d]]).length;
   $("calnote").textContent=!has?"No calendar yet. Pick your meals on the Plan tab, then tap Make my calendar.":(open?open+" cooking days are still open. ":"")+"Tap a cooking day to see its recipe, change it or swap it.";
   const cells=DOW.map(d=>el("div",{className:"dow",textContent:d[0]}));
   for(let i=0;i<cur.getDay();i++)cells.push(el("div"));
   const d=new Date(cur);
   while(d.getMonth()===cur.getMonth()){
-    const k=iso(d),cook=m.days.includes(d.getDay()),r=data[m.cal[k]];
+    const k=iso(d),fixed=isFixed(k),cook=fixed||m.days.includes(d.getDay()),r=data[mealOn(m,k)];
     const c=el(cook?"button":"div",{className:"cell"+(cook?" cook":"")},el("b",{textContent:d.getDate()}));
-    if(cook){c.type="button";c.onclick=()=>openDay(k);c.setAttribute("aria-label",short(d)+": "+(r?r.name:"open"))}
+    if(cook){c.type="button";c.onclick=()=>fixed?openMeal(fx):openDay(k);c.setAttribute("aria-label",short(d)+": "+(r?r.name:"open"))}
     if(r&&cook)c.append(el("span",{textContent:r.name}));
-    cells.push(c);
-    d.setDate(d.getDate()+1);
+    cells.push(c);d.setDate(d.getDate()+1);
   }
   $("grid").replaceChildren(...cells);
-  $("agenda").replaceChildren(...(has?dates:[]).map(k=>{
-    const x=parse(k),r=data[m.cal[k]];
-    return el("li",null,el("button",{type:"button",onclick:()=>openDay(k)},
+  $("agenda").replaceChildren(...(has?shown:[]).map(k=>{
+    const x=parse(k),r=data[mealOn(m,k)];
+    return el("li",null,el("button",{type:"button",onclick:()=>isFixed(k)?openMeal(fx):openDay(k)},
       el("span",{className:"d",textContent:DOW[x.getDay()]+" "+x.getDate()}),
-      el("span",{className:"n",textContent:r?r.name:"Open"})));
+      el("span",{className:"n",textContent:r?r.name+(isFixed(k)?" (+ meal prep)":""):"Open"})));
   }));
-  $("shuffle").hidden=!has;
+  $("shuffle").hidden=!dates.some(d=>data[m.cal[d]]);
 }
- 
+
 /* shopping: Sun to Sat weeks, including neighbouring months' planned days */
 function weekStarts(){
   const out=[],d=new Date(cur);d.setDate(1-d.getDay());
@@ -401,21 +378,20 @@ function weekStarts(){
 }
 function weekData(start){
   const d=parse(start),items=new Map(),cooking=[];
-  const addRecipe=(r,title)=>{
-    cooking.push(title+": "+r.name);
-    r.ingredients.forEach(line=>{
-      const p=line.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
-      const rest=p?p[2]:line;
-      const key=(p?"#":"")+rest.toLowerCase().replace(/(es|s)$/,"").replace(/e$/,"");
-      const it=items.get(key)||{key,rest,qty:0,times:0,for:new Set()};
-      if(p){it.qty+=Number(p[1]);if(Number(p[1])>1)it.rest=rest}
-      it.times++;it.for.add(r.name);items.set(key,it);
-    });
-  };
-  const prep=data[pick(start,"prep")];if(prep)addRecipe(prep,"Meal Prep");
-  for(let i=0;i<7;i++,d.setDate(d.getDate()+1)){
-    const k=iso(d),m=data["m_"+k.slice(0,7)],r=m&&data[m.cal[k]];
-    if(r)addRecipe(r,DOW[d.getDay()]);
+  for(let i=0;i<7;i++){
+    const k=iso(d),r=data[mealOn(data["m_"+k.slice(0,7)],k)];
+    if(r){
+      cooking.push(DOW[d.getDay()]+": "+r.name);
+      r.ingredients.forEach(line=>{
+        const p=line.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
+        const rest=p?p[2]:line;
+        const key=(p?"#":"")+rest.toLowerCase().replace(/(es|s)$/,"").replace(/e$/,"");
+        const it=items.get(key)||{key,rest,qty:0,times:0,for:new Set()};
+        if(p){it.qty+=Number(p[1]);if(Number(p[1])>1)it.rest=rest}
+        it.times++;it.for.add(r.name);items.set(key,it);
+      });
+    }
+    d.setDate(d.getDate()+1);
   }
   const rows=[...items.values()].map(it=>({key:it.key,label:it.qty?Math.round(it.qty*100)/100+" "+it.rest:it.rest+(it.times>1?" (×"+it.times+")":""),for:[...it.for].join(", ")})).sort((a,b)=>a.key.replace("#","").localeCompare(b.key.replace("#","")));
   return {rows,cooking};
@@ -436,20 +412,19 @@ function renderShop(){
   if(cooking.length&&!rows.length)$("list").append(el("li",{className:"muted",textContent:"Add recipes to these meals in the Recipes tab and they'll show up here."}));
   $("copy").hidden=!rows.length;$("copy").textContent="Copy list";
 }
- 
+
 /* dialogs */
 let editing=null,dayKey=null;
 const newId=()=>"r_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function openMeal(id){
   editing=id;const r=data[id]||{name:"",ingredients:[]};
-  $("mname").value=r.name;$("ming").value=r.ingredients.join("\n");$("msteps").value=r.steps||"";$("mnoshuffle").checked=noShuffle(r);
+  $("mname").value=r.name;$("ming").value=r.ingredients.join("\n");$("msteps").value=r.steps||"";
   $("mcat").replaceChildren(el("option",{value:"",textContent:"Pick for me"}),...CATS.map(c=>el("option",{value:c,textContent:c})));
   $("mcat").value=r.cat||"";
   $("mdel").textContent="Delete this meal";$("mdel").hidden=!id;$("mealdlg").showModal();
 }
 $("msave").onclick=()=>{
   const name=$("mname").value.trim();
-  const isNew=!editing;
   if(!editing){
     if(!name){$("mname").focus();return}
     const same=meals().find(r=>r.name.toLowerCase()===name.toLowerCase());
@@ -457,7 +432,7 @@ $("msave").onclick=()=>{
     editing=newId();data[editing]={name,ingredients:[]};
   }
   const r=data[editing];
-  if(r){if(isNew&&/chicken\s*(meal|mela)\s*prep/i.test(name))$("mnoshuffle").checked=true;r.name=name||r.name;r.cat=$("mcat").value;r.noShuffle=$("mnoshuffle").checked;r.ingredients=$("ming").value.split("\n").map(s=>s.trim()).filter(Boolean);r.steps=$("msteps").value.trim();save(editing);openCats.add(catOf(r))}
+  if(r){r.name=name||r.name;r.cat=$("mcat").value;r.ingredients=$("ming").value.split("\n").map(s=>s.trim()).filter(Boolean);r.steps=$("msteps").value.trim();save(editing);openCats.add(catOf(r))}
   $("mealdlg").close();render();
 };
 $("mcancel").onclick=()=>$("mealdlg").close();
@@ -498,7 +473,7 @@ $("daysave").onclick=()=>{
   setMonth(m);$("daydlg").close();render();
 };
 $("daycancel").onclick=()=>$("daydlg").close();
- 
+
 $("add").onclick=()=>{
   const m=month();let room=slots(m).length-planned(m),over=0;
   $("bulk").value.split("\n").map(s=>s.trim()).filter(Boolean).forEach(line=>{
@@ -531,5 +506,5 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.
 render();start();
 })();
 </script>
- 
+
 </body></html>
