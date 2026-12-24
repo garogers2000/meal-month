@@ -190,10 +190,10 @@ function isFixed(k){
 const mealOn=(m,k)=>isFixed(k)?fixedFor("m_"+k.slice(0,7)):(m&&m.cal[k]);
 const sundays=()=>{const out=[],d=new Date(cur);while(d.getMonth()===cur.getMonth()){if(d.getDay()===0)out.push(iso(d));d.setDate(d.getDate()+1)}return out};
 function setFixed(id,skip){
-  const m=month();m.fixed=id;m.skip=skip||[];data[mkey()]=m;
+  const prev=fixedFor(mkey()),m=month();m.fixed=id;m.skip=skip||[];data[mkey()]=m;
   Object.keys(data).filter(k=>k.startsWith("m_")&&k>=mkey()).forEach(k=>{
     const x=data[k];if(k>mkey()){delete x.fixed;delete x.skip}
-    if(id){delete x.counts[id];Object.keys(x.cal).forEach(d=>{
+    if(id){if(x.counts[id])x.was={...x.was,[id]:x.counts[id]};delete x.counts[id];Object.keys(x.cal).forEach(d=>{
       const old=x.cal[d],taken=isFixed(d);
       if(old!==id&&!taken)return;
       if(old!==id&&x.counts[old]&&!--x.counts[old])delete x.counts[old];
@@ -201,6 +201,17 @@ function setFixed(id,skip){
     })}
     x.checked={};save(k);
   });
+  /* an unchecked meal stays on the Plan list with the count it had before */
+  if(prev&&prev!==id&&data[prev]){
+    Object.keys(data).filter(k=>k.startsWith("m_")&&k>=mkey()).forEach(k=>{
+      const x=data[k],had=x.was&&x.was[prev];
+      if(k!==mkey()&&!had)return;
+      const want=had||1;
+      x.counts[prev]=k===mkey()?Math.max(0,Math.min(want,slots(x).length-planned(x))):want;
+      if(had)delete x.was[prev];
+      save(k);
+    });
+  }
   render();
 }
 let sunOpen=false;
@@ -300,7 +311,7 @@ function render(){
   $("progress").textContent=n<total?n+" of "+total+" chosen. "+(total-n)+" to go.":n===total?"All "+total+" chosen.":n+" chosen for "+total+" days. Remove "+(n-total)+".";
   $("fill").style.width=(total?Math.min(100,n/total*100):0)+"%";
 
-  const fx=fixedFor(mkey()),chosen=meals().filter(r=>m.counts[r.id]||r.id===fx).sort((a,b)=>(b.id===fx)-(a.id===fx));
+  const fx=fixedFor(mkey()),chosen=meals().filter(r=>r.id in m.counts||r.id===fx).sort((a,b)=>(b.id===fx)-(a.id===fx));
   $("meals").replaceChildren(...chosen.map(r=>mealRow(r,m,n,total)));
   if(!chosen.length)$("meals").append(el("li",{className:"muted",textContent:ready?"Nothing picked for this month yet.":"Loading…"}));
   renderBook(m,n,total);
